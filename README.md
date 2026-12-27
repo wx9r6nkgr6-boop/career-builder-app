@@ -17,3 +17,11 @@ The app reads Office Open XML ZIP parts and modifies only the edited worksheet X
 ## Deploy
 
 GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root. The site is `index.html`, with no build dependencies. Never put workbooks or tokens in this repository.
+
+### Review workspace updates
+
+- **Merged · all workbooks** is the default on import or connection. Matching job ID, employer and title across distinct workbooks are grouped on one opportunity; each editable field retains its workbook, worksheet and cell reference. Related application-tracker fields remain in a separate section; unmatched opportunities remain separate.
+- **List cards** expands each review inline (one card per row); **Cards** opens the record drawer and **All columns** shows the complete set of job fields. All worksheets remains available for non-job data and worksheet cells.
+- **Found** uses the earliest recorded discovery/first-seen date or dated search filename; no date is inferred from a posting date.
+- Switch light/dark theme or collapse the sidebar. Only those UI preferences are stored locally.
+- **Change notes** opens a feedback inbox. After connecting to your private repository, add a note and save it to the private root-level `App_Change_Notes.json` file. Notes have a reference ID, date and status. The app retrieves and appends to the latest file using its SHA; a rejected write retains the draft. This is independent of workbook saving. No notes or tokens are committed to this public app repository.
