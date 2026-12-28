@@ -32,3 +32,10 @@ GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root. The
 - Interest comes first in the record editor. Choosing a nonblank decision sets the corresponding original Reviewed cell to its valid Yes/Reviewed value. Reason dropdowns are grouped; notes and role evidence are prominent. IDs, raw salary fields, score inputs and other workbook columns remain editable in Show all additional workbook fields or All columns.
 - Apply now creates or resumes a private `Application_Requests.json` entry after workbook changes are saved. It checks current workbook SHAs and reuses an active request for the same record. Copy the request prompt and open ChatGPT; paste into your Career Builder project. The static web app cannot submit a ChatGPT message or an employer application. The assistant must verify job and duplicate status and obtain explicit approval before submitting.
 - Canonical search-template instructions and the template itself are in the separate private data repository. Legacy workbooks remain readable and unchanged.
+
+### Posting previews, industries and dates
+
+- **Preview** shows a dated text summary with qualifications first, followed by any preferred qualifications, responsibilities, company, industry, location and pay. It works on cards, in the review panel and in All columns. **Posting** opens the original employer link. Check that link before applying.
+- A private GitHub connection loads the optional root-level `Posting_Summaries.json` alongside the workbooks. Summaries are prepared during search runs and reloaded on reconnect or GitHub reload. The app matches the job ID, employer, title and available posting URL. Standalone imports and missing matches show a labeled workbook fallback. No employer page is fetched by the app.
+- **All industries** supports multiple choices. A role matching any selected industry appears once. Counts reflect the current search and decision filters. Non-profit comes first when available.
+- Submitted dates come from the linked tracker, including in a single search workbook view. Missing dates are left out.
