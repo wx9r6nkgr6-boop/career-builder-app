@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const html=fs.readFileSync(__dirname+'/index.html','utf8');
 const code=html.slice(html.indexOf('// Application center:'),html.indexOf("$('importBtn').onclick"));
 const S={remote:{repo:'fictional/private',branch:'main'},books:[],requests:[],applicationBusy:false,busy:false,noteBusy:false};
-const context={S,crypto:globalThis.crypto,enc:new TextEncoder,dec:new TextDecoder,URL,Map,Set,Date,JSON,Array,Number,structuredClone,console,confirm:()=>true,render:()=>{},toast:()=>{},banner:()=>{},norm:v=>String(v??'').toLowerCase(),recordVal:(r,k)=>r[k],get:(r,k)=>r[k],website:r=>r.url,applied:r=>!!r.applied,closedApplication:r=>!!r.closed,isTracker:()=>false,sources:r=>[r],dirtyCount:b=>b.dirty||0,ghPath:x=>x,safeURL:x=>{try{return /^https?:$/.test(new URL(x).protocol)}catch{return false}},requestPath:()=> 'queue',requestMatches:(q,r)=>q.jobId===r.id&&q.employer===r.company&&q.role===r.title,allRecords:()=>[],mergedRecords:x=>x,b64:b=>Buffer.from(b).toString('base64'),fromB64:b=>new Uint8Array(Buffer.from(b,'base64'))};
+const context={S,crypto:globalThis.crypto,enc:new TextEncoder,dec:new TextDecoder,URL,Map,Set,Date,JSON,Array,Number,structuredClone,console,confirm:()=>true,render:()=>{},toast:()=>{},banner:()=>{},norm:v=>String(v??'').toLowerCase(),recordVal:(r,k)=>r[k],get:(r,k)=>r[k],website:r=>r.url,applied:r=>!!r.applied,closedApplication:r=>!!r.closed,dormant:r=>!!r.dormant,isTracker:()=>false,sources:r=>[r],dirtyCount:b=>b.dirty||0,ghPath:x=>x,safeURL:x=>{try{return /^https?:$/.test(new URL(x).protocol)}catch{return false}},requestPath:()=> 'queue',requestMatches:(q,r)=>q.jobId===r.id&&q.employer===r.company&&q.role===r.title,allRecords:()=>[],mergedRecords:x=>x,b64:b=>Buffer.from(b).toString('base64'),fromB64:b=>new Uint8Array(Buffer.from(b,'base64'))};
 context.fakeDoc={schemaVersion:1,requests:[]};context.fakeSha='base';context.requestFor=(r,qs=S.requests)=>qs.find(q=>context.requestMatches(q,r)&&q.status!=='submitted');
 context.readRequests=async()=>({doc:structuredClone(context.fakeDoc),sha:context.fakeSha});
 const pdf=new TextEncoder().encode('%PDF-1.4\nFictional');context.pdf=pdf;
@@ -17,6 +17,7 @@ vm.createContext(context);vm.runInContext(code,context);
  const run=script=>vm.runInContext(script,context);
  await run(`(async()=>{
  const rs=[{id:'X1',company:'Example 1',title:'Role 1',interest:'high interest',url:'https://example.com/1'},{id:'X2',company:'Example 2',title:'Role 2',interest:'would consider',url:'https://example.com/2'}].map(r=>({...r,book:{remote:{path:'workbooks/sample.xlsx',repo:S.remote.repo,sha:'booksha'}},s:{name:'Sample'},row:2}));
+ if(acEligible({...rs[0],dormant:true}))throw Error('Dormant job is eligible');
  globalThis.rs=rs;S.books=rs.map(r=>r.book);
  if(defaultMethod(rs[0])!=='A'||defaultMethod(rs[1])!=='C')throw Error('wrong defaults');
  const picks=rs.map(r=>({r,method:defaultMethod(r)}));
