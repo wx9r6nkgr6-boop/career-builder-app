@@ -12,7 +12,7 @@ A static, client-side `.xlsx` review interface. The application repository is pu
 
 ## Preservation and limitations
 
-The app reads Office Open XML ZIP parts and modifies only the edited worksheet XML parts, and the calculation flags in workbook.xml. The original ZIP part contents of untouched worksheets, styles, charts, tables, relationships, validations, and other components are preserved. It does not recreate the workbook from a JSON table. Excel recalculates formulas on open; formula values shown in the browser are cached and may be stale after edits. The UI does not insert or delete rows or change formulas, formatting or validation definitions. Existing hyperlinks keep their original targets. This is not a full Excel engine. Supported: `.xlsx` files under GitHub Contents API's base64 size limits, worksheets up to 20,000 rows and 300 columns; modern Chrome, Edge, Firefox and recent Safari versions supporting Compression Streams `deflate-raw`. The browser connection is not an OAuth sign-in, and the user should issue a short-lived fine-grained token scoped to only the private data repo. Keep this public repository code-only.
+The app reads Office Open XML ZIP parts and modifies edited worksheets, calculation flags and hidden decision-date constants in workbook.xml. The original ZIP part contents of untouched worksheets, styles, charts, tables, relationships, validations, and other components are preserved. It does not recreate the workbook from a JSON table. Excel recalculates formulas on open; formula values shown in the browser are cached and may be stale after edits. The UI does not insert or delete rows or change formulas, formatting or validation definitions. Existing hyperlinks keep their original targets. This is not a full Excel engine. Supported: `.xlsx` files under GitHub Contents API's base64 size limits, worksheets up to 20,000 rows and 300 columns; modern Chrome, Edge, Firefox and recent Safari versions supporting Compression Streams `deflate-raw`. The browser connection is not an OAuth sign-in, and the user should issue a short-lived fine-grained token scoped to only the private data repo. Keep this public repository code-only.
 
 ## Deploy
 
@@ -35,8 +35,8 @@ GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root. The
 
 ### Posting previews, industries and dates
 
-- **Preview** shows a dated text summary with qualifications first, followed by any preferred qualifications, responsibilities, company, industry, location and pay. It works on cards, in the review panel and in All columns. **Posting** opens the original employer link. Check that link before applying.
-- A private GitHub connection loads the optional root-level `Posting_Summaries.json` alongside the workbooks. Summaries are prepared during search runs and reloaded on reconnect or GitHub reload. The app matches the job ID, employer, title and available posting URL. Standalone imports and missing matches show a labeled workbook fallback. No employer page is fetched by the app.
+- **Preview** displays the full stored description with recognizable qualification sections first. Open **Posting** to verify the source. When text is missing, the browser can request the public description from Greenhouse, Lever or Ashby without sending GitHub credentials. Unsupported or unavailable listings show a clearly labeled fallback. **Add full posting text** saves a complete pasted description in the connected private repository.
+- A private GitHub connection loads the optional root-level `Posting_Summaries.json` alongside the workbooks. Summaries are prepared during search runs and reloaded on reconnect or GitHub reload. The app matches the job ID, employer, title and available posting URL. Standalone imports and missing matches show a labeled workbook fallback. Full text is stored separately at fullTextPath in private postings/ files. Public feed responses are kept only in memory.
 - **All industries** supports multiple choices. A role matching any selected industry appears once. Counts reflect the current search and decision filters. Non-profit comes first when available.
 - Submitted dates come from the linked tracker, including in a single search workbook view. Missing dates are left out.
 
@@ -49,3 +49,11 @@ GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root. The
 - ChatGPT, **not this app**, executes permitted application work. Interactive application work uses connected local Chrome first. A blocked Chrome step must be surfaced to the owner in ChatGPT, and cloud browsing requires explicit scoped permission; no silent fallback. The app never opens employer forms automatically or submits, grants cloud fallback, or asserts receipt.
 - The private queue preserves checkpoints, blocker and recorded outcome fields; the app displays outcome analytics by actual method, leaving unknown data blank. It checks current source/queue versions before writes. The application tracker remains authoritative for verified receipt/status and must be reconciled by ChatGPT.
 - Regression test: run `node test_core.cjs` (Node 18+ with global Web Crypto, tested on Node 24). This mocked test checks mixed A/C queue, duplicate prevention, material and separate C authorization, digest/attachment mismatch, stale workbook refusal and required scoped fallback. Browser-level test, actual authenticated app write and local Chrome execution remain unverified; no real employer submissions were made.
+
+
+### Saving, editing and availability
+
+- Save progress appears beneath **Save to GitHub**. The session timestamp updates after GitHub confirms all edited workbooks. Partial failures show the number saved.
+- Interest changes are dated in America/New_York and saved with the workbook as hidden defined names keyed by stable Job ID. A historical date labeled Saved comes from a verified save, when the original selection time is unknown.
+- **Change notes → Edit** preserves the note ID, creation time and prior revisions. Saving a change reopens a resolved note. A conflicting update retains the draft.
+- **Dormant** shows employer-confirmed closures from private availability metadata. They remain visible in All statuses and are excluded from Needs review and new application requests. This does not modify the underlying review decision.
