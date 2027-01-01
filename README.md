@@ -56,4 +56,11 @@ GitHub Pages: Settings → Pages → Deploy from a branch → `main` / root. The
 - Save progress appears beneath **Save to GitHub**. The session timestamp updates after GitHub confirms all edited workbooks. Partial failures show the number saved.
 - Interest changes are dated in America/New_York and saved with the workbook as hidden defined names keyed by stable Job ID. A historical date labeled Saved comes from a verified save, when the original selection time is unknown.
 - **Change notes → Edit** preserves the note ID, creation time and prior revisions. Saving a change reopens a resolved note. A conflicting update retains the draft.
-- **Dormant** shows employer-confirmed closures from private availability metadata. They remain visible in All statuses and are excluded from Needs review and new application requests. This does not modify the underlying review decision.
+- **Dormant** shows confirmed closures or verified dead postings from private availability metadata. They remain visible in All statuses and are excluded from Needs review and new application requests. This does not modify the underlying review decision.
+
+### Dates and availability
+
+- In Opportunities, sort **Date found · newest first** or **Date found · oldest first**. Workbook discovery dates take precedence over dated search filenames. Unknown dates sort last. Posting dates are separate.
+- The deadline menu filters by any listed date, application deadline, priority date, today or later, or past dates. Dates use the New York calendar. Rolling applications without a date are excluded from dated filters. Filters combine with search, decision and industry selections.
+- **Availability review** shows unconfirmed past closing dates and roles flagged for an availability check. Use Posting to check the employer page. These roles remain in Opportunities with their decisions intact. Priority dates do not trigger this view. A confirmed active check after the deadline clears the automatic flag. The monitor stores review separately from the workbook's Reviewed and Interest fields.
+- The private posting index supports deadline.date (YYYY-MM-DD), deadline.kind (closing or priority), optional time and source, and availability.status (active, review or dormant). Local files without the index rely on workbook date fields.
