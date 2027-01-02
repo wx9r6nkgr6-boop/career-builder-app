@@ -28,8 +28,16 @@ vm.createContext(context);vm.runInContext(code,context);
  assert.deepEqual(context.fakeDoc.requests.map(q=>q.method),['A','C']);
  assert(context.fakeDoc.requests.every(q=>!q.submissionAuthorization));
  await run(`(async()=>{
- for(const q of fakeDoc.requests){q.packet={version:'v1',state:'ready',postingUrl:'https://example.com/',changes:[{original:'old',proposed:'new'}],coverLetter:'Letter',answers:[{id:'start',question:'Start?',answer:'Two weeks',required:true}],pages:[{label:'Page 1',fields:[{question:'Start?',answerId:'start'}],next:'Next'}],unresolved:[],documents:[{kind:'resume',path:'application_packets/'+q.id+'/resume.pdf',filename:'resume.pdf',sha256:await shaHex(pdf)},{kind:'cover_letter',path:'application_packets/'+q.id+'/letter.pdf',filename:'letter.pdf',sha256:await shaHex(pdf)}]};q.status='awaiting approval'}
+ for(const q of fakeDoc.requests){q.packet={version:'v1',state:'ready',postingUrl:'https://example.com/',changes:[{original:'old',proposed:'new'}],coverLetterChanges:[{original:'before',proposed:'after'}],coverLetter:'Letter',answers:[{id:'start',question:'Start?',answer:'Two weeks',required:true}],pages:[{label:'Page 1',fields:[{question:'Start?',answerId:'start'}],next:'Next'}],unresolved:[],documents:[{kind:'resume',path:'application_packets/'+q.id+'/resume.pdf',filename:'resume.pdf',sha256:await shaHex(pdf)},{kind:'cover_letter',path:'application_packets/'+q.id+'/letter.pdf',filename:'letter.pdf',sha256:await shaHex(pdf)}]};q.status='awaiting approval'}
  S.requests=structuredClone(fakeDoc.requests);
+ for(let i=0;i<S.requests.length;i++){
+  let q=S.requests[i];if(acReadyReview(q))throw Error('Unchecked changes allowed');
+  await acceptChange(q,'Résumé0',true);
+  if(acReadyReview(S.requests[i]))throw Error('Letter missing');
+  await acceptChange(S.requests[i],'Cover letter0',true);
+  let stale=structuredClone(S.requests[i]);stale.packet.coverLetterChanges[0].proposed='different';
+  if(allChecked(stale))throw Error('Stale selection');
+ }
  for(let q of S.requests){if(packetProblems(q).length)throw Error(packetProblems(q).join(';'));AC.approvals.add(q.id)}
  await approveSelected()
  })()`);
